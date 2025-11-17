@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Basket Rhythm Game</title>
+<style>
+    body {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: #222;
+        height: 100vh;
+        overflow: hidden;
+        color: white;
+        font-family: sans-serif;
+    }
+
+    #circle {
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: red;
+        margin-top: 40px;
+        transition: transform 0.2s linear, opacity 0.2s linear;
+    }
+
+    #controls {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+    }
+
+    button, select, input {
+        font-size: 20px;
+        padding: 10px 20px;
+    }
+</style>
+</head>
+<body>
+
+<h2>Basket Rhythm Game</h2>
+
+<div id="circle"></div>
+
+<div id="controls">
+    <label>BPM:
+        <input id="bpmInput" type="number" value="60" min="60" max="100" step="5">
+    </label>
+
+    <label>色モード:
+        <select id="colorMode">
+            <option value="2">2色（赤・青）</option>
+            <option value="3">3色（赤・青・緑）</option>
+            <option value="4">4色（赤・青・緑・黄）</option>
+        </select>
+    </label>
+
+    <button id="startBtn">スタート</button>
+    <button id="stopBtn">ストップ</button>
+</div>
+
+<script>
+let intervalId = null;
+
+// 色モードごとの色セット
+const colorSets = {
+    2: ["red", "blue"],
+    3: ["red", "blue", "green"],
+    4: ["red", "blue", "green", "yellow"]
+};
+
+// メインのリズム処理
+function startRhythm() {
+    const bpm = parseInt(document.getElementById("bpmInput").value);
+    const mode = document.getElementById("colorMode").value;
+    const colors = colorSets[mode];
+
+    const circle = document.getElementById("circle");
+
+    if (intervalId) clearInterval(intervalId);
+
+    // 1拍の時間（ms）
+    const interval = 60000 / bpm;
+
+    intervalId = setInterval(() => {
+        // ランダム色
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        circle.style.background = color;
+
+        // --- パルスアニメ（円が縮んで戻る）---
+        circle.style.transform = "scale(0.6)";
+        circle.style.opacity = "0.6";
+
+        setTimeout(() => {
+            circle.style.transform = "scale(1)";
+            circle.style.opacity = "1";
+        }, interval * 0.4);
+
+    }, interval);
+}
+
+document.getElementById("startBtn").onclick = () => {
+    startRhythm();
+};
+
+document.getElementById("stopBtn").onclick = () => {
+    if (intervalId) clearInterval(intervalId);
+};
+</script>
+
+</body>
+</html>
